@@ -410,7 +410,7 @@ private fun ProgressCard(summary: HomeSnapshot, settings: AppSettings) {
             Text("Today", style = MaterialTheme.typography.titleLarge)
             AnimatedContent(targetState = summary.totalVolume, label = "today-total") { total ->
                 Text(
-                    text = "$total ${settings.unit.shortLabel}",
+                    text = formatVolumeAmount(total, settings.unit),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -533,10 +533,16 @@ private fun SettingsScreen(
     onSeedDemoData: () -> Unit,
     onResetAllData: () -> Unit,
 ) {
-    var dailyGoal by rememberSaveable(settings.dailyGoal) { mutableStateOf(settings.dailyGoal.toString()) }
-    var selectedUnit by rememberSaveable(settings.unit) { mutableStateOf(settings.unit) }
-    var largerText by rememberSaveable(settings.largerText) { mutableStateOf(settings.largerText) }
+    var dailyGoal by rememberSaveable { mutableStateOf(settings.dailyGoal.toString()) }
+    var selectedUnit by rememberSaveable { mutableStateOf(settings.unit) }
+    var largerText by rememberSaveable { mutableStateOf(settings.largerText) }
     var showResetDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(settings.dailyGoal, settings.unit, settings.largerText) {
+        dailyGoal = settings.dailyGoal.toString()
+        selectedUnit = settings.unit
+        largerText = settings.largerText
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -720,7 +726,7 @@ private fun EntryDetailScreen(
                 modifier = Modifier.padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("${entry.volume} ${settings.unit.shortLabel}", style = MaterialTheme.typography.headlineLarge)
+                Text(formatVolumeAmount(entry.volume, settings.unit), style = MaterialTheme.typography.headlineLarge)
                 DetailRow(label = "Date", value = formatTimestamp(entryMillis, "EEE, d MMM yyyy"))
                 DetailRow(label = "Time", value = formatTimestamp(entryMillis, "h:mm a"))
                 DetailRow(label = "Note", value = entry.note ?: "No note")
@@ -812,7 +818,7 @@ private fun EntryRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("${entry.volume} ${unit.shortLabel}", style = MaterialTheme.typography.titleMedium)
+                Text(formatVolumeAmount(entry.volume, unit), style = MaterialTheme.typography.titleMedium)
                 Text(formatTimestamp(entryMillis, "h:mm a"), style = MaterialTheme.typography.bodyMedium)
             }
             Text(
@@ -823,6 +829,11 @@ private fun EntryRow(
         }
     }
 }
+
+private fun formatVolumeAmount(
+    volume: Int,
+    unit: MeasurementUnit,
+): String = "$volume ${unit.shortLabel}"
 
 @Composable
 private fun SummaryMetricCard(

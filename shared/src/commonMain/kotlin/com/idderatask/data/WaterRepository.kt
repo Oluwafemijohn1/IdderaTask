@@ -27,6 +27,7 @@ data class PersistedWaterState(
 class WaterRepository(
     driverFactory: DatabaseDriverFactory,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val preferenceStore: UserPreferenceStore = UserPreferenceStore(),
 ) {
     private val database = HydrateDatabase(
         driver = driverFactory.createDriver(),
@@ -88,6 +89,8 @@ class WaterRepository(
                 unit = settings.unit,
                 larger_text = if (settings.largerText) 1L else 0L,
             )
+            preferenceStore.writeUnit(settings.unit)
+            preferenceStore.writeLargerText(settings.largerText)
         }
     }
 
@@ -117,6 +120,7 @@ class WaterRepository(
         mutate {
             entryQueries.deleteAllEntries()
             settingsQueries.clearSettings()
+            preferenceStore.clear()
         }
     }
 
@@ -130,13 +134,13 @@ class WaterRepository(
     }
 
     private fun loadState(): PersistedWaterState {
-        val settings = settingsQueries.selectSettings().executeAsOneOrNull()?.let {
-            AppSettings(
-                dailyGoal = it.daily_goal.toInt(),
-                unit = it.unit,
-                largerText = it.larger_text == 1L,
-            )
-        } ?: AppSettings()
+        val databaseSettings = settingsQueries.selectSettings().executeAsOneOrNull()
+        val defaultSettings = AppSettings()
+        val settings = AppSettings(
+            dailyGoal = databaseSettings?.daily_goal?.toInt() ?: defaultSettings.dailyGoal,
+            unit = preferenceStore.readUnit(databaseSettings?.unit ?: defaultSettings.unit),
+            largerText = preferenceStore.readLargerText(databaseSettings?.larger_text == 1L),
+        )
 
         val entries = entryQueries.selectAllEntries(::mapEntry).executeAsList()
 

@@ -463,13 +463,8 @@ private struct HomeScreen: View {
                 .font(.headline.weight(.semibold))
                 .foregroundStyle(.secondary)
 
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(model.homeSnapshot.totalVolume)")
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
-                Text(model.settings.unit.shortLabel)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.secondary)
-            }
+            Text(formatVolumeAmount(model.homeSnapshot.totalVolume, unitLabel: model.settings.unit.shortLabel))
+                .font(.system(size: 44, weight: .bold, design: .rounded))
 
             ProgressView(value: Double(model.homeSnapshot.progress))
                 .progressViewStyle(.linear)
@@ -730,10 +725,23 @@ private struct SettingsScreen: View {
         }
         .navigationTitle("Settings")
         .onAppear {
-            goalInput = model.goalInput
-            selectedUnit = model.settings.unit
-            largerText = model.settings.largerText
+            syncWithSavedSettings()
         }
+        .onChange(of: model.settings.dailyGoal) { _, _ in
+            syncWithSavedSettings()
+        }
+        .onChange(of: model.settings.unit) { _, _ in
+            syncWithSavedSettings()
+        }
+        .onChange(of: model.settings.largerText) { _, _ in
+            syncWithSavedSettings()
+        }
+    }
+
+    private func syncWithSavedSettings() {
+        goalInput = model.goalInput
+        selectedUnit = model.settings.unit
+        largerText = model.settings.largerText
     }
 }
 
@@ -805,7 +813,7 @@ private struct EntryDetailScreen: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("\(entry.volume) \(unitLabel)")
+                    Text(formatVolumeAmount(entry.volume, unitLabel: unitLabel))
                         .font(.system(size: 38, weight: .bold, design: .rounded))
                     Text(detailTimestamp)
                         .foregroundStyle(.secondary)
@@ -858,7 +866,7 @@ private struct EntryRow: View {
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(entry.volume) \(unitLabel)")
+                Text(formatVolumeAmount(entry.volume, unitLabel: unitLabel))
                     .font(.headline)
                     .foregroundStyle(.primary)
                 Text(timestamp)
@@ -1000,6 +1008,20 @@ private extension IOSWaterAppModel {
         formatter.dateFormat = "EEEE, d MMM"
         return formatter.string(from: date)
     }
+}
+
+private func formatVolumeAmount(
+    _ volume: Int32,
+    unitLabel: String,
+) -> String {
+    "\(volume) \(unitLabel)"
+}
+
+private func formatVolumeAmount(
+    _ volume: Int,
+    unitLabel: String,
+) -> String {
+    "\(volume) \(unitLabel)"
 }
 
 private extension Date {
