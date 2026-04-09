@@ -1,0 +1,31 @@
+CREATE TABLE water_entries (
+  id TEXT NOT NULL PRIMARY KEY,
+  volume INTEGER NOT NULL,
+  occurred_at TEXT AS kotlinx.datetime.Instant NOT NULL,
+  note TEXT
+);
+
+selectAllEntries:
+SELECT *
+FROM water_entries
+ORDER BY occurred_at DESC;
+
+countEntries:
+SELECT COUNT(*) 
+FROM water_entries;
+
+insertEntry:
+INSERT INTO water_entries(id, volume, occurred_at, note)
+VALUES (?, ?, ?, ?);
+
+updateEntry:
+UPDATE water_entries
+SET volume = ?, occurred_at = ?, note = ?
+WHERE id = ?;
+
+deleteEntry:
+DELETE FROM water_entries
+WHERE id = ?;
+
+deleteAllEntries:
+DELETE FROM water_entries;

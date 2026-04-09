@@ -1,0 +1,18 @@
+CREATE TABLE app_settings (
+  singleton_id INTEGER NOT NULL PRIMARY KEY CHECK (singleton_id = 1),
+  daily_goal INTEGER NOT NULL,
+  unit TEXT AS com.idderatask.domain.MeasurementUnit NOT NULL,
+  larger_text INTEGER NOT NULL
+);
+
+selectSettings:
+SELECT *
+FROM app_settings
+WHERE singleton_id = 1;
+
+upsertSettings:
+INSERT OR REPLACE INTO app_settings(singleton_id, daily_goal, unit, larger_text)
+VALUES (1, ?, ?, ?);
+
+clearSettings:
+DELETE FROM app_settings;
