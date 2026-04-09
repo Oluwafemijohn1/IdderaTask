@@ -83,8 +83,6 @@ import com.idderatask.util.formatTimestamp
 import com.idderatask.util.greetingForCurrentHour
 import com.idderatask.util.showDatePicker
 import com.idderatask.util.showTimePicker
-import kotlinx.datetime.Instant
-
 private enum class TopLevelDestination(
     val route: String,
     val label: String,
@@ -126,6 +124,12 @@ fun IdderaWaterApp(
                 onResetAllData = viewModel::resetAllData,
                 onShareExport = { viewModel.shareExport(context) },
                 findEntryById = viewModel::entryById,
+                draft = uiState.entryDraft,
+                onBeginEntryDraft = viewModel::beginEntryDraft,
+                onDraftVolumeChange = viewModel::updateDraftVolume,
+                onDraftNoteChange = viewModel::updateDraftNote,
+                onDraftDateTimeChange = viewModel::updateDraftDateTime,
+                onClearEntryDraft = viewModel::clearEntryDraft,
             )
         }
     }
@@ -137,13 +141,19 @@ private fun WaterAppScaffold(
     navController: NavHostController,
     uiState: WaterUiState,
     snackbarHostState: SnackbarHostState,
-    onSaveEntry: (String?, String, Instant, String, () -> Unit) -> Unit,
+    onSaveEntry: (String?, (() -> Unit)) -> Unit,
     onDeleteEntry: (String, () -> Unit) -> Unit,
     onSaveSettings: (String, MeasurementUnit, Boolean, () -> Unit) -> Unit,
     onSeedDemoData: () -> Unit,
     onResetAllData: () -> Unit,
     onShareExport: () -> Unit,
     findEntryById: (String) -> WaterEntry?,
+    draft: com.idderatask.ui.EntryDraftState,
+    onBeginEntryDraft: (WaterEntry?) -> Unit,
+    onDraftVolumeChange: (String) -> Unit,
+    onDraftNoteChange: (String) -> Unit,
+    onDraftDateTimeChange: (Long) -> Unit,
+    onClearEntryDraft: () -> Unit,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: TopLevelDestination.Home.route
@@ -239,9 +249,17 @@ private fun WaterAppScaffold(
                     modifier = Modifier.padding(innerPadding),
                     settings = uiState.settings,
                     initialEntry = null,
-                    onBack = { navController.popBackStack() },
-                    onSave = { entryId, volume, occurredAt, note, onSuccess ->
-                        onSaveEntry(entryId, volume, occurredAt, note) {
+                    draft = draft,
+                    onBeginEntryDraft = onBeginEntryDraft,
+                    onVolumeChange = onDraftVolumeChange,
+                    onNoteChange = onDraftNoteChange,
+                    onDateTimeChange = onDraftDateTimeChange,
+                    onBack = {
+                        onClearEntryDraft()
+                        navController.popBackStack()
+                    },
+                    onSave = { entryId, onSuccess ->
+                        onSaveEntry(entryId) {
                             onSuccess()
                             navController.popBackStack()
                         }
@@ -280,9 +298,17 @@ private fun WaterAppScaffold(
                     modifier = Modifier.padding(innerPadding),
                     settings = uiState.settings,
                     initialEntry = findEntryById(entryId),
-                    onBack = { navController.popBackStack() },
-                    onSave = { currentEntryId, volume, occurredAt, note, onSuccess ->
-                        onSaveEntry(currentEntryId, volume, occurredAt, note) {
+                    draft = draft,
+                    onBeginEntryDraft = onBeginEntryDraft,
+                    onVolumeChange = onDraftVolumeChange,
+                    onNoteChange = onDraftNoteChange,
+                    onDateTimeChange = onDraftDateTimeChange,
+                    onBack = {
+                        onClearEntryDraft()
+                        navController.popBackStack()
+                    },
+                    onSave = { currentEntryId, onSuccess ->
+                        onSaveEntry(currentEntryId) {
                             onSuccess()
                             navController.popBackStack()
                         }
@@ -606,16 +632,18 @@ private fun EntryEditorScreen(
     modifier: Modifier,
     settings: AppSettings,
     initialEntry: WaterEntry?,
+    draft: com.idderatask.ui.EntryDraftState,
+    onBeginEntryDraft: (WaterEntry?) -> Unit,
+    onVolumeChange: (String) -> Unit,
+    onNoteChange: (String) -> Unit,
+    onDateTimeChange: (Long) -> Unit,
     onBack: () -> Unit,
-    onSave: (String?, String, Instant, String, () -> Unit) -> Unit,
+    onSave: (String?, () -> Unit) -> Unit,
 ) {
     val context = LocalContext.current
-    val initialDateTimeMillis = remember(initialEntry?.id) {
-        initialEntry?.occurredAt?.toEpochMilliseconds() ?: System.currentTimeMillis()
+    LaunchedEffect(initialEntry?.id) {
+        onBeginEntryDraft(initialEntry)
     }
-    var volume by rememberSaveable(initialEntry?.id) { mutableStateOf(initialEntry?.volume?.toString().orEmpty()) }
-    var note by rememberSaveable(initialEntry?.id) { mutableStateOf(initialEntry?.note.orEmpty()) }
-    var selectedDateTimeMillis by rememberSaveable(initialEntry?.id) { mutableStateOf(initialDateTimeMillis) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -624,8 +652,8 @@ private fun EntryEditorScreen(
     ) {
         item {
             OutlinedTextField(
-                value = volume,
-                onValueChange = { volume = it.filter(Char::isDigit) },
+                value = draft.volumeInput,
+                onValueChange = onVolumeChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Amount (${settings.unit.shortLabel})") },
                 supportingText = { Text("Use the same unit system as the rest of the app.") },
@@ -633,8 +661,8 @@ private fun EntryEditorScreen(
         }
         item {
             OutlinedTextField(
-                value = note,
-                onValueChange = { note = it },
+                value = draft.note,
+                onValueChange = onNoteChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Note (optional)") },
                 supportingText = { Text("Helpful for context like gym, commute, or after lunch.") },
@@ -642,12 +670,12 @@ private fun EntryEditorScreen(
         }
         item {
             DateTimeEditor(
-                dateTimeMillis = selectedDateTimeMillis,
+                dateTimeMillis = draft.selectedDateTimeMillis,
                 onPickDate = {
-                    showDatePicker(context, selectedDateTimeMillis) { selectedDateTimeMillis = it }
+                    showDatePicker(context, draft.selectedDateTimeMillis, onDateTimeChange)
                 },
                 onPickTime = {
-                    showTimePicker(context, selectedDateTimeMillis) { selectedDateTimeMillis = it }
+                    showTimePicker(context, draft.selectedDateTimeMillis, onDateTimeChange)
                 },
             )
         }
@@ -655,12 +683,7 @@ private fun EntryEditorScreen(
             Button(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
-                    onSave(
-                        initialEntry?.id,
-                        volume,
-                        Instant.fromEpochMilliseconds(selectedDateTimeMillis),
-                        note,
-                    ) {}
+                    onSave(initialEntry?.id) {}
                 },
             ) {
                 Text(if (initialEntry == null) "Save intake" else "Update intake")

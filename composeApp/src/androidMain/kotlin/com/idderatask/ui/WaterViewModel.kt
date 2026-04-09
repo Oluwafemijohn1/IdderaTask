@@ -3,6 +3,7 @@ package com.idderatask.ui
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.ShareCompat
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.idderatask.data.PersistedWaterState
@@ -34,6 +35,15 @@ data class WaterUiState(
     val weeklySummary: List<DailySummary> = emptyList(),
     val averageDailyIntake: Int = 0,
     val bestDay: DailySummary? = null,
+    val entryDraft: EntryDraftState = EntryDraftState(),
+)
+
+data class EntryDraftState(
+    val routeKey: String? = null,
+    val entryId: String? = null,
+    val volumeInput: String = "",
+    val note: String = "",
+    val selectedDateTimeMillis: Long = System.currentTimeMillis(),
 )
 
 sealed interface WaterUiEvent {
@@ -43,20 +53,23 @@ sealed interface WaterUiEvent {
 
 class WaterViewModel(
     private val repository: WaterRepository,
+    private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private val nowFlow = MutableStateFlow(currentInstant())
     private val events = MutableSharedFlow<WaterUiEvent>()
     private val timeZone = TimeZone.currentSystemDefault()
+    private val editorDraftFlow = MutableStateFlow(loadDraft())
 
     val uiState: StateFlow<WaterUiState> = combine(
         repository.appState,
         nowFlow,
-    ) { state, now ->
-        mapToUiState(state, now)
+        editorDraftFlow,
+    ) { state, now, draft ->
+        mapToUiState(state, now, draft)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = mapToUiState(repository.appState.value, currentInstant()),
+        initialValue = mapToUiState(repository.appState.value, currentInstant(), editorDraftFlow.value),
     )
 
     val uiEvents = events.asSharedFlow()
@@ -65,13 +78,47 @@ class WaterViewModel(
         nowFlow.value = currentInstant()
     }
 
+    fun beginEntryDraft(initialEntry: WaterEntry?) {
+        val routeKey = initialEntry?.id ?: NEW_ENTRY_ROUTE_KEY
+        val currentDraft = editorDraftFlow.value
+        if (currentDraft.routeKey == routeKey) return
+
+        updateDraftState(
+            EntryDraftState(
+                routeKey = routeKey,
+                entryId = initialEntry?.id,
+                volumeInput = initialEntry?.volume?.toString().orEmpty(),
+                note = initialEntry?.note.orEmpty(),
+                selectedDateTimeMillis = initialEntry?.occurredAt?.toEpochMilliseconds()
+                    ?: System.currentTimeMillis(),
+            ),
+        )
+    }
+
+    fun updateDraftVolume(value: String) {
+        updateDraftState(editorDraftFlow.value.copy(volumeInput = value.filter(Char::isDigit)))
+    }
+
+    fun updateDraftNote(value: String) {
+        updateDraftState(editorDraftFlow.value.copy(note = value))
+    }
+
+    fun updateDraftDateTime(timestampMillis: Long) {
+        updateDraftState(editorDraftFlow.value.copy(selectedDateTimeMillis = timestampMillis))
+    }
+
+    fun clearEntryDraft() {
+        updateDraftState(EntryDraftState())
+    }
+
     fun saveEntry(
         entryId: String?,
-        volumeInput: String,
-        selectedDateTime: Instant,
-        note: String,
         onSuccess: () -> Unit,
     ) {
+        val draft = editorDraftFlow.value
+        val volumeInput = draft.volumeInput
+        val selectedDateTime = Instant.fromEpochMilliseconds(draft.selectedDateTimeMillis)
+        val note = draft.note
         val volume = volumeInput.trim().toIntOrNull()
         when (val result = WaterValidator.validateVolume(volume)) {
             is WaterValidationResult.Invalid -> emitMessage(result.message)
@@ -93,6 +140,7 @@ class WaterViewModel(
                         )
                         emitMessage("Entry updated.")
                     }
+                    clearEntryDraft()
                     refreshNow()
                     onSuccess()
                 }
@@ -168,6 +216,7 @@ class WaterViewModel(
     private fun mapToUiState(
         state: PersistedWaterState,
         now: Instant,
+        draft: EntryDraftState,
     ): WaterUiState {
         val orderedEntries = WaterInsights.latestFirst(state.entries)
         val weeklySummary = WaterInsights.weeklySummary(orderedEntries, now, timeZone)
@@ -178,6 +227,7 @@ class WaterViewModel(
             weeklySummary = weeklySummary,
             averageDailyIntake = WaterInsights.averageDailyIntake(weeklySummary),
             bestDay = WaterInsights.bestDay(weeklySummary),
+            entryDraft = draft,
         )
     }
 
@@ -190,4 +240,32 @@ class WaterViewModel(
     fun entryById(entryId: String): WaterEntry? = uiState.value.entries.firstOrNull { it.id == entryId }
 
     private fun currentInstant(): Instant = Instant.fromEpochMilliseconds(System.currentTimeMillis())
+
+    private fun loadDraft(): EntryDraftState {
+        return EntryDraftState(
+            routeKey = savedStateHandle[DRAFT_ROUTE_KEY],
+            entryId = savedStateHandle[DRAFT_ENTRY_ID_KEY],
+            volumeInput = savedStateHandle[DRAFT_VOLUME_KEY] ?: "",
+            note = savedStateHandle[DRAFT_NOTE_KEY] ?: "",
+            selectedDateTimeMillis = savedStateHandle[DRAFT_DATETIME_KEY] ?: System.currentTimeMillis(),
+        )
+    }
+
+    private fun updateDraftState(draft: EntryDraftState) {
+        savedStateHandle[DRAFT_ROUTE_KEY] = draft.routeKey
+        savedStateHandle[DRAFT_ENTRY_ID_KEY] = draft.entryId
+        savedStateHandle[DRAFT_VOLUME_KEY] = draft.volumeInput
+        savedStateHandle[DRAFT_NOTE_KEY] = draft.note
+        savedStateHandle[DRAFT_DATETIME_KEY] = draft.selectedDateTimeMillis
+        editorDraftFlow.value = draft
+    }
+
+    private companion object {
+        const val NEW_ENTRY_ROUTE_KEY = "__new_entry__"
+        const val DRAFT_ROUTE_KEY = "draft_route_key"
+        const val DRAFT_ENTRY_ID_KEY = "draft_entry_id"
+        const val DRAFT_VOLUME_KEY = "draft_volume"
+        const val DRAFT_NOTE_KEY = "draft_note"
+        const val DRAFT_DATETIME_KEY = "draft_datetime"
+    }
 }

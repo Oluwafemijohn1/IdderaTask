@@ -9,5 +9,5 @@ import org.koin.dsl.module
 val appModule = module {
     single { DatabaseDriverFactory(get()) }
     single { WaterRepository(driverFactory = get()) }
-    viewModel { WaterViewModel(repository = get()) }
+    viewModel { WaterViewModel(repository = get(), savedStateHandle = get()) }
 }
