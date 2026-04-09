@@ -2,6 +2,9 @@ package com.idderatask.util
 
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
+import platform.Foundation.dateByAddingTimeInterval
+import platform.Foundation.dateWithTimeIntervalSince1970
+import platform.Foundation.timeIntervalSince1970
 
 actual fun greetingForCurrentHour(): String {
     val hour = formatTimestamp(now().timeInMillis(), "H").toIntOrNull() ?: 12
