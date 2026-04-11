@@ -8,6 +8,7 @@
 
 /* Begin PBXFileReference section */
 		75D5B97D8BC66FF984E79490 /* IdderaTask.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IdderaTask.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E38A1A7F1F2049D78C7A0001 /* IdderaTaskTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = IdderaTaskTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -34,10 +35,22 @@
 			path = Configuration;
 			sourceTree = "<group>";
 		};
+		E38A1A7F1F2049D78C7A0002 /* iosAppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = iosAppTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		B5C42726E6D80D079C361A47 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E38A1A7F1F2049D78C7A0003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -52,6 +65,7 @@
 			children = (
 				F2D03F5C546318C4FB5B1162 /* Configuration */,
 				BD32043F70AA26CECD904DD4 /* iosApp */,
+				E38A1A7F1F2049D78C7A0002 /* iosAppTests */,
 				7AF6B884976D5E1B84073748 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -60,6 +74,7 @@
 			isa = PBXGroup;
 			children = (
 				75D5B97D8BC66FF984E79490 /* IdderaTask.app */,
+				E38A1A7F1F2049D78C7A0001 /* IdderaTaskTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -90,6 +105,29 @@
 			productReference = 75D5B97D8BC66FF984E79490 /* IdderaTask.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E38A1A7F1F2049D78C7A0004 /* iosAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E38A1A7F1F2049D78C7A000D /* Build configuration list for PBXNativeTarget "iosAppTests" */;
+			buildPhases = (
+				E38A1A7F1F2049D78C7A0005 /* Sources */,
+				E38A1A7F1F2049D78C7A0003 /* Frameworks */,
+				E38A1A7F1F2049D78C7A0006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E38A1A7F1F2049D78C7A0009 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E38A1A7F1F2049D78C7A0002 /* iosAppTests */,
+			);
+			name = iosAppTests;
+			packageProductDependencies = (
+			);
+			productName = iosAppTests;
+			productReference = E38A1A7F1F2049D78C7A0001 /* IdderaTaskTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -102,6 +140,10 @@
 				TargetAttributes = {
 					A4A64A58B372D9297C954A5F = {
 						CreatedOnToolsVersion = 16.2;
+					};
+					E38A1A7F1F2049D78C7A0004 = {
+						CreatedOnToolsVersion = 16.2;
+						TestTargetID = A4A64A58B372D9297C954A5F;
 					};
 				};
 			};
@@ -120,6 +162,7 @@
 			projectRoot = "";
 			targets = (
 				A4A64A58B372D9297C954A5F /* iosApp */,
+				E38A1A7F1F2049D78C7A0004 /* iosAppTests */,
 			);
 		};
 /* End PBXProject section */
@@ -132,7 +175,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E38A1A7F1F2049D78C7A0006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXContainerItemProxy section */
+		E38A1A7F1F2049D78C7A0007 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5660E3303CC92B8329A903FE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A4A64A58B372D9297C954A5F;
+			remoteInfo = iosApp;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXShellScriptBuildPhase section */
 		0D6A96BB94DA92AF5E6EDF7A /* Compile Kotlin Framework */ = {
@@ -164,7 +224,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E38A1A7F1F2049D78C7A0005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E38A1A7F1F2049D78C7A0009 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A4A64A58B372D9297C954A5F /* iosApp */;
+			targetProxy = E38A1A7F1F2049D78C7A0007 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		19018BCE1BC9B134E7D4B633 /* Debug */ = {
@@ -258,6 +333,7 @@
 					"$(inherited)",
 					"-lsqlite3",
 				);
+				PRODUCT_MODULE_NAME = iosApp;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -348,11 +424,67 @@
 					"$(inherited)",
 					"-lsqlite3",
 				);
+				PRODUCT_MODULE_NAME = iosApp;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
+		};
+		E38A1A7F1F2049D78C7A000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = F2D03F5C546318C4FB5B1162 /* Configuration */;
+			baseConfigurationReferenceRelativePath = Config.xcconfig;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9F6R9N86XR;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.idderatask.iosAppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IdderaTask.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/IdderaTask";
+				TEST_TARGET_NAME = iosApp;
+			};
+			name = Debug;
+		};
+		E38A1A7F1F2049D78C7A000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = F2D03F5C546318C4FB5B1162 /* Configuration */;
+			baseConfigurationReferenceRelativePath = Config.xcconfig;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9F6R9N86XR;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.idderatask.iosAppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IdderaTask.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/IdderaTask";
+				TEST_TARGET_NAME = iosApp;
+			};
+			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
@@ -371,6 +503,15 @@
 			buildConfigurations = (
 				DE3F39373EB1D766D328D175 /* Debug */,
 				6BB868FB15D803407F2068B1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E38A1A7F1F2049D78C7A000D /* Build configuration list for PBXNativeTarget "iosAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E38A1A7F1F2049D78C7A000A /* Debug */,
+				E38A1A7F1F2049D78C7A000B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

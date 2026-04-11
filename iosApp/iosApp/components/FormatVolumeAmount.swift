@@ -1,10 +1,10 @@
 import Foundation
 
-func formatVolumeValue(_ value: Double) -> String {
+public func formatVolumeValue(_ value: Double) -> String {
     String(format: "%.2f", value)
 }
 
-func formatVolumeAmount(
+public func formatVolumeAmount(
     _ volume: Double,
     unitLabel: String,
 ) -> String {

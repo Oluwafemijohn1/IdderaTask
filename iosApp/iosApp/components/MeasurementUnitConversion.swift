@@ -1,29 +1,38 @@
 import Shared
 
+private let millilitersPerFluidOunce = 29.5735
+
+public func convertVolume(
+    _ value: Double,
+    from unit: MeasurementUnit,
+    to targetUnit: MeasurementUnit,
+) -> Double {
+    if unit == targetUnit {
+        return value
+    }
+
+    let milliliters: Double
+    switch unit {
+    case .milliliters:
+        milliliters = value
+    case .fluidounces:
+        milliliters = value * millilitersPerFluidOunce
+    default:
+        milliliters = value
+    }
+
+    switch targetUnit {
+    case .milliliters:
+        return milliliters
+    case .fluidounces:
+        return milliliters / millilitersPerFluidOunce
+    default:
+        return value
+    }
+}
+
 extension MeasurementUnit {
-    func convertVolume(value: Double, to targetUnit: MeasurementUnit) -> Double {
-        if self == targetUnit {
-            return value
-        }
-
-        let millilitersPerFluidOunce = 29.5735
-        let milliliters: Double
-        switch self {
-        case .milliliters:
-            milliliters = Double(value)
-        case .fluidounces:
-            milliliters = Double(value) * millilitersPerFluidOunce
-        default:
-            milliliters = Double(value)
-        }
-
-        switch targetUnit {
-        case .milliliters:
-            return milliliters
-        case .fluidounces:
-            return milliliters / millilitersPerFluidOunce
-        default:
-            return value
-        }
+    public func convertVolume(value: Double, to targetUnit: MeasurementUnit) -> Double {
+        iosApp.convertVolume(value, from: self, to: targetUnit)
     }
 }
