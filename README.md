@@ -6,123 +6,164 @@
 - Compose Multiplatform / Jetpack Compose `1.10.3`
 - Android Gradle Plugin `8.11.2`
 - Gradle wrapper `8.14.3`
+- iOS app built with SwiftUI in Xcode
 - Min SDK `24`, target SDK `36`, compile SDK `36`
 
-## Steps to run the app (state which platform(s) you implemented Android, iOS, or both)
+## Steps to run the app
 
-- Implemented platform: `Android`
-- Open the project in Android Studio and run the `composeApp` Android target on an emulator or device.
-- Terminal build:
+- Implemented platforms: `Android` and `iOS`
+
+Android:
 
 ```bash
 ./gradlew :composeApp:assembleDebug
 ```
 
-- Terminal tests:
+- Open the project in Android Studio and run the `composeApp` target on an emulator or device.
+
+Shared + Android tests:
 
 ```bash
 ./gradlew test --no-daemon
 ```
 
-## Kotlin Multiplatform: what did you share and if you did not use KMP, why not?
+iOS:
 
-I used KMP for the business/domain layer in `shared/commonMain`.
+- Open [iosApp.xcodeproj](/IdderaTask/iosApp/iosApp.xcodeproj/project.pbxproj) in Xcode.
+- Run the `iosApp` app target on a simulator or device.
+- Run the `iosAppTests` XCTest target from Xcode for the iOS unit tests.
+
+## Kotlin Multiplatform: what is shared
+
+I used KMP for the shared data and domain layer in [`shared/src/commonMain`](/AndroidStudioProjects/IdderaTask/shared/src/commonMain).
 
 Shared code includes:
 
-- domain models for entries, settings, and units
-- validation rules for intake volume and daily goal
-- home calculations for today total, remaining goal, and progress
-- history ordering
-- weekly summary aggregation and simple insight helpers
+- domain models for entries, settings, summaries, and measurement units
+- decimal-safe water volume and daily-goal validation
+- home snapshot calculations for today total, remaining goal, and progress
+- history ordering and weekly summary aggregation
+- shared persistence/repository logic
+- unit conversion logic for `milliliters` and `fluid ounces`
 
-Android-specific code in `composeApp/androidMain` handles:
+Platform-specific code:
 
-- Compose UI and navigation
-- local file persistence
-- CSV export and Android share sheet integration
-- Android date/time pickers
+- Android UI, navigation, share sheet integration, and Android date/time pickers live in [`composeApp/src/androidMain`](/AndroidStudioProjects/IdderaTask/composeApp/src/androidMain)
+- iOS UI and interaction flows live in [`iosApp/iosApp`](/IdderaTask/iosApp/iosApp)
 
-This split keeps the logic that benefits from reuse and tests in KMP while keeping the shipped UI native on Android, which matches the brief.
+This split keeps core business rules and persistence consistent across both platforms while allowing native UI on each platform.
 
-## What areas of the app did you focus on?
+## What areas of the app I focused on
 
-- Clear, calm Android UI with strong empty, validation, and destructive-action states
-- Stable shared business rules instead of ad-hoc math in composables
-- Fully offline persistence with restart-safe local storage
-- Complete required flow coverage plus all optional items from the brief
+- Full required flow coverage on Android and iOS
+- Shared business logic so totals, summaries, validation, and conversions behave the same on both platforms
+- Offline-first local persistence
+- Clear screen/component separation for maintainability
+- Decimal-accurate unit conversion with `1 fl oz = 29.5735 mL` and `2` decimal place display formatting
 
-## What was the reason for your focus? What problems were you trying to solve?
+## Why I focused there
 
-The brief emphasized maintainability, trustworthy on-device behavior, and product sense over raw feature count. I optimized for:
+The brief emphasizes maintainability, product thinking, and correctness over novelty. The main problems I tried to solve were:
 
-- predictable totals and progress derived from one shared logic layer
-- small, reviewable architecture with minimal hidden magic
-- humane first-run and no-data states so the app never feels unfinished
-- optional features that still support the core job instead of distracting from it
+- keeping calculations trustworthy across both platforms
+- avoiding duplicated business rules in Android and iOS UI layers
+- making unit switching update persisted values consistently instead of only changing labels
+- keeping the codebase reviewable by splitting screens and reusable components into separate files
 
-## Roughly how long did you spend on this project?
+## Roughly how long I spent
 
-Roughly `7-9 hours` for implementation, UI polish, domain tests, and README completion.
+Roughly `9-12 hours` including implementation, refactors, Android/iOS parity work, testing, and README updates.
 
-## Trade-offs: what would you have done differently with more time?
+## Features implemented
 
-- Replace the local JSON file store with Room or DataStore for stronger schema evolution and safer concurrent writes.
-- Add screenshot/UI tests for the key empty, detail, and settings flows.
-- Improve the chart with accessibility narration and richer weekly comparisons.
-- Ship a dedicated Android theme resource and launcher branding pass.
-- Finish an iOS client that reuses the same shared logic layer.
+Required:
 
-## What do you think is the weakest part of the project?
+- home screen with today total and progress toward daily goal
+- log intake flow with editable date/time
+- history screen with previous entries
+- detail view for a selected entry
+- delete entry flow
+- settings for daily goal and preferred unit
+- validation and empty states
+- fully offline storage
 
-The weakest part is the persistence layer. It is intentionally simple and fully offline, but a production Android app would benefit from a more structured persistence solution and migration strategy than a single JSON file.
+Additional:
 
-## Tests: what did you cover, and what did you skip intentionally?
+- edit existing entry
+- weekly summary metrics and chart
+- CSV export/share from Android
+- larger text accessibility setting
+- iOS test target and XCTest coverage
+- screen/component folder refactor on Android and iOS
 
-Covered:
+## Unit conversion behavior
 
-- shared-domain unit tests for today totals
-- progress and remaining-goal calculations
+- Supported units: `Milliliters` and `Fluid ounces`
+- Exact conversion rule used in code: `1 fl oz = 29.5735 mL`
+- Values are stored and processed as decimal values
+- Display values are formatted to `2` decimal places on Android and iOS
+- When the user changes units in settings, saved entry values and daily goal values are converted to the newly selected unit
+
+## Trade-offs / what I would do with more time
+
+- Add migration coverage around SQLDelight schema changes and decimal persistence upgrades
+- Add iOS UI tests for the detail-sheet and edit flows
+- Add Android instrumentation tests for dialogs, navigation, and export intents
+- Improve the iOS and Android charting polish and accessibility narration
+- Add a stronger repository test suite with fake drivers instead of focusing mostly on domain/unit tests
+
+## Weakest part of the project
+
+The weakest part is still the platform-level test depth. The shared logic is covered reasonably well, but UI/integration coverage on both platforms is lighter than I would want in production.
+
+## Tests: what is covered
+
+Shared tests in [`shared/src/commonTest`](/Users/oluwafemi/AndroidStudioProjects/IdderaTask/shared/src/commonTest):
+
+- exact unit conversion behavior
+- decimal validation rules
+- today-total and progress calculations
 - weekly summary generation
-- validation behavior
+- average daily intake and best-day selection
 
-Skipped intentionally:
+Android unit tests in [`composeApp/src/androidUnitTest`](/Users/oluwafemi/AndroidStudioProjects/IdderaTask/composeApp/src/androidUnitTest):
 
-- screenshot/UI tests
-- instrumentation tests around Android dialogs and share intents
-- persistence corruption/recovery tests
+- formatting helpers for `2` decimal display
+- Android-side conversion expectations such as `1 fl oz -> 29.57 mL`
 
-Those would be my next additions after locking the feature set.
+iOS unit tests in [`iosApp/iosAppTests`](/IdderaTask/iosApp/iosAppTests):
 
-## Dependencies & attribution (including copied code or snippets)
+- formatting helpers for `2` decimal display
+- conversion expectations for `milliliters` and `fluid ounces`
+
+Intentionally not covered yet:
+
+- Android instrumentation/UI tests
+- iOS UI tests
+- persistence corruption/recovery scenarios
+
+## Dependencies & attribution
 
 Dependencies used:
 
 - Jetpack Compose / Compose Multiplatform
 - AndroidX Lifecycle
 - AndroidX Navigation Compose
+- Koin
+- SQLDelight
 - `kotlinx-datetime`
 - `kotlinx-serialization-json`
 - `kotlinx-coroutines`
+- SwiftUI
+- XCTest
 
 Attribution:
 
-- No copied third-party source files were vendored into the repo.
-- The app uses standard platform and library APIs only.
+- No third-party source files were copied into the repo.
+- The implementation uses standard platform APIs and the libraries listed above.
 
-## Anything else we should know?
+## Anything else to know
 
-- The app is fully offline. There are no network calls, remote APIs, auth, sync, or backend dependencies.
-- Required features implemented:
-  - Home with today total and goal progress
-  - Log intake with timestamp editing
-  - History list
-  - Detail view with delete
-  - Settings for goal, unit, and larger text
-  - empty and validation states
-- Optional features implemented:
-  - edit existing entry
-  - restrained weekly summary/chart
-  - offline CSV export via Android share sheet
-  - purposeful motion through animated total/progress updates
-- History is shown newest-first and grouped by day.
+- The app is fully offline. There are no backend calls, authentication flows, or sync dependencies.
+- Android and iOS now share the same core business rules through the KMP shared module.
+- The iOS project now includes an `iosAppTests` target in Xcode.
