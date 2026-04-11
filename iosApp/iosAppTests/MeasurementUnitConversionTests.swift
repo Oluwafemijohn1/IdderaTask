@@ -9,6 +9,12 @@ final class MeasurementUnitConversionTests: XCTestCase {
         XCTAssertEqual(milliliters, 29.5735, accuracy: 0.0001)
     }
 
+    func testSingleFluidOunceFormatsAsTwentyNinePointFiftySevenMilliliters() {
+        let milliliters = convertVolume(1.0, from: MeasurementUnit.fluidounces, to: MeasurementUnit.milliliters)
+
+        XCTAssertEqual(formatVolumeValue(milliliters), "29.57")
+    }
+
     func testMillilitersConvertToFluidOunces() {
         let ounces = convertVolume(500.0, from: MeasurementUnit.milliliters, to: MeasurementUnit.fluidounces)
 
