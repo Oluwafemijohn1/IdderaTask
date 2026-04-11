@@ -1,6 +1,6 @@
 CREATE TABLE app_settings (
   singleton_id INTEGER NOT NULL PRIMARY KEY CHECK (singleton_id = 1),
-  daily_goal INTEGER NOT NULL,
+  daily_goal REAL NOT NULL,
   unit TEXT AS com.idderatask.domain.MeasurementUnit NOT NULL,
   larger_text INTEGER NOT NULL
 );

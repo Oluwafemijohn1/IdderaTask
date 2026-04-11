@@ -45,7 +45,7 @@ struct HomeScreen: View {
 
             HStack {
                 Label(
-                    model.homeSnapshot.goalReached ? "Goal reached" : "\(model.homeSnapshot.remainingVolume) \(model.settings.unit.shortLabel) left",
+                    model.homeSnapshot.goalReached ? "Goal reached" : "\(formatVolumeValue(model.homeSnapshot.remainingVolume)) \(model.settings.unit.shortLabel) left",
                     systemImage: model.homeSnapshot.goalReached ? "checkmark.seal.fill" : "drop"
                 )
                 .font(.subheadline.weight(.medium))
@@ -70,8 +70,8 @@ struct HomeScreen: View {
 
     private var quickActions: some View {
         HStack(spacing: 12) {
-            StatChip(title: "Daily goal", value: "\(model.settings.dailyGoal) \(model.settings.unit.shortLabel)")
-            StatChip(title: "Weekly avg", value: "\(model.averageDailyIntake) \(model.settings.unit.shortLabel)")
+            StatChip(title: "Daily goal", value: "\(formatVolumeValue(model.settings.dailyGoal)) \(model.settings.unit.shortLabel)")
+            StatChip(title: "Weekly avg", value: "\(formatVolumeValue(model.averageDailyIntake)) \(model.settings.unit.shortLabel)")
         }
     }
 

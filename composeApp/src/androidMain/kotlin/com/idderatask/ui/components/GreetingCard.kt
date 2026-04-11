@@ -42,7 +42,7 @@ fun GreetingCard(summary: HomeSnapshot, settings: AppSettings) {
             )
             AssistChip(
                 onClick = {},
-                label = { Text("Goal: ${settings.dailyGoal} ${settings.unit.shortLabel}") },
+                label = { Text("Goal: ${formatVolumeValue(settings.dailyGoal)} ${settings.unit.shortLabel}") },
                 leadingIcon = null,
             )
         }

@@ -14,7 +14,7 @@ struct SettingsScreen: View {
         Form {
             Section("Preferences") {
                 TextField("Daily goal", text: $goalInput)
-                    .keyboardType(.numberPad)
+                    .keyboardType(.decimalPad)
 
                 Picker("Unit", selection: $selectedUnit) {
                     Text(MeasurementUnit.milliliters.displayName).tag(MeasurementUnit.milliliters)
@@ -55,11 +55,25 @@ struct SettingsScreen: View {
         .onChange(of: model.settings.largerText) { _, _ in
             syncWithSavedSettings()
         }
+        .onChange(of: selectedUnit) { oldUnit, newUnit in
+            if oldUnit != newUnit {
+                convertGoalInput(from: oldUnit, to: newUnit)
+            }
+        }
     }
 
     private func syncWithSavedSettings() {
         goalInput = model.goalInput
         selectedUnit = model.settings.unit
         largerText = model.settings.largerText
+    }
+
+    private func convertGoalInput(from oldUnit: MeasurementUnit, to newUnit: MeasurementUnit) {
+        guard let currentGoal = Double(goalInput) else {
+            goalInput = formatVolumeValue(newUnit.suggestedGoal)
+            return
+        }
+
+        goalInput = formatVolumeValue(oldUnit.convertVolume(value: currentGoal, to: newUnit))
     }
 }

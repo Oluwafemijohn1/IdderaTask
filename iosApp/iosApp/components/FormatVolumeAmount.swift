@@ -1,15 +1,12 @@
-import Shared
+import Foundation
 
-func formatVolumeAmount(
-    _ volume: Int32,
-    unitLabel: String,
-) -> String {
-    "\(volume) \(unitLabel)"
+func formatVolumeValue(_ value: Double) -> String {
+    String(format: "%.2f", value)
 }
 
 func formatVolumeAmount(
-    _ volume: Int,
+    _ volume: Double,
     unitLabel: String,
 ) -> String {
-    "\(volume) \(unitLabel)"
+    "\(formatVolumeValue(volume)) \(unitLabel)"
 }

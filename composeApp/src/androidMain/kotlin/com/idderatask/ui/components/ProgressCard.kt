@@ -44,7 +44,7 @@ fun ProgressCard(summary: HomeSnapshot, settings: AppSettings) {
                 text = if (summary.goalReached) {
                     "Goal reached for today."
                 } else {
-                    "${summary.remainingVolume} ${settings.unit.shortLabel} left to hit your target."
+                    "${formatVolumeValue(summary.remainingVolume)} ${settings.unit.shortLabel} left to hit your target."
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )

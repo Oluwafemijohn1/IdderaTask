@@ -34,7 +34,7 @@ struct SummaryScreen: View {
                 .foregroundStyle(.secondary)
 
             HStack(spacing: 12) {
-                SummaryMetric(title: "Average", value: "\(model.averageDailyIntake) \(model.settings.unit.shortLabel)")
+                SummaryMetric(title: "Average", value: "\(formatVolumeValue(model.averageDailyIntake)) \(model.settings.unit.shortLabel)")
                 SummaryMetric(title: "Best day", value: bestDayText)
             }
         }
@@ -51,7 +51,7 @@ struct SummaryScreen: View {
             Chart(model.weeklySummary, id: \.date.description) { day in
                 BarMark(
                     x: .value("Day", shortWeekday(from: day.date.description)),
-                    y: .value("Volume", Int(day.totalVolume))
+                    y: .value("Volume", day.totalVolume)
                 )
                 .foregroundStyle(
                     LinearGradient(
@@ -97,7 +97,7 @@ struct SummaryScreen: View {
         guard let bestDay = model.bestDay else {
             return "No data"
         }
-        return "\(bestDay.totalVolume) \(model.settings.unit.shortLabel)"
+        return "\(formatVolumeValue(bestDay.totalVolume)) \(model.settings.unit.shortLabel)"
     }
 
     private func shortWeekday(from localDateDescription: String) -> String {

@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.idderatask.ui.WaterUiState
+import com.idderatask.ui.components.formatVolumeValue
 import com.idderatask.ui.components.SummaryMetricCard
 import com.idderatask.ui.components.WeeklyChart
 
@@ -48,11 +49,11 @@ fun SummaryScreen(
             ) {
                 SummaryMetricCard(
                     title = "Average",
-                    value = "${uiState.averageDailyIntake} ${uiState.settings.unit.shortLabel}",
+                    value = "${formatVolumeValue(uiState.averageDailyIntake)} ${uiState.settings.unit.shortLabel}",
                 )
                 SummaryMetricCard(
                     title = "Best day",
-                    value = uiState.bestDay?.let { "${it.totalVolume} ${uiState.settings.unit.shortLabel}" } ?: "No data",
+                    value = uiState.bestDay?.let { "${formatVolumeValue(it.totalVolume)} ${uiState.settings.unit.shortLabel}" } ?: "No data",
                 )
             }
         }

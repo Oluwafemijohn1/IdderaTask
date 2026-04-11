@@ -23,7 +23,7 @@ fun WeeklyChart(
     summary: List<DailySummary>,
     settings: AppSettings,
 ) {
-    val maxValue = (summary.maxOfOrNull { it.totalVolume } ?: settings.dailyGoal).coerceAtLeast(1)
+    val maxValue = (summary.maxOfOrNull { it.totalVolume } ?: settings.dailyGoal).coerceAtLeast(1.0)
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.primaryContainer
     Canvas(modifier = Modifier.fillMaxWidth().height(220.dp)) {
@@ -32,7 +32,7 @@ fun WeeklyChart(
         val barWidth = availableWidth / summary.size
         summary.forEachIndexed { index, item ->
             val left = spacing + index * (barWidth + spacing)
-            val barHeight = (item.totalVolume / maxValue.toFloat()) * (size.height - 40.dp.toPx())
+            val barHeight = ((item.totalVolume / maxValue).toFloat()) * (size.height - 40.dp.toPx())
             drawRoundRect(
                 color = secondary,
                 topLeft = Offset(left, 0f),

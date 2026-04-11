@@ -34,7 +34,7 @@ class WaterStore(
         )
     }
 
-    fun averageDailyIntake(nowEpochMillis: Long): Int {
+    fun averageDailyIntake(nowEpochMillis: Long): Double {
         return WaterInsights.averageDailyIntake(weeklySummary(nowEpochMillis))
     }
 
@@ -43,7 +43,7 @@ class WaterStore(
     }
 
     suspend fun addEntry(
-        volume: Int,
+        volume: Double,
         occurredAtEpochMillis: Long,
         note: String,
     ) {
@@ -56,7 +56,7 @@ class WaterStore(
 
     suspend fun updateEntry(
         entryId: String,
-        volume: Int,
+        volume: Double,
         occurredAtEpochMillis: Long,
         note: String,
     ) {
@@ -73,7 +73,7 @@ class WaterStore(
     }
 
     suspend fun saveSettings(
-        dailyGoal: Int,
+        dailyGoal: Double,
         unit: com.idderatask.domain.MeasurementUnit,
         largerText: Boolean,
     ) {

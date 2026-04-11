@@ -176,13 +176,13 @@ private enum AppTab: Hashable {
 final class IOSWaterAppModel: ObservableObject {
     @Published private(set) var entries: [WaterEntry] = []
     @Published private(set) var settings = AppSettings(
-        dailyGoal: 2_000,
+        dailyGoal: 2_000.0,
         unit: .milliliters,
         largerText: false
     )
-    @Published private(set) var homeSnapshot = HomeSnapshot(totalVolume: 0, remainingVolume: 0, progress: 0, goalReached: false)
+    @Published private(set) var homeSnapshot = HomeSnapshot(totalVolume: 0.0, remainingVolume: 0.0, progress: 0, goalReached: false)
     @Published private(set) var weeklySummary: [DailySummary] = []
-    @Published private(set) var averageDailyIntake = 0
+    @Published private(set) var averageDailyIntake = 0.0
     @Published private(set) var bestDay: DailySummary?
     @Published var isEditorPresented = false
     @Published var bannerMessage: String?
@@ -201,7 +201,7 @@ final class IOSWaterAppModel: ObservableObject {
         let nowEpochMillis = Self.nowEpochMillis
         homeSnapshot = store.homeSnapshot(nowEpochMillis: nowEpochMillis)
         weeklySummary = Self.unwrapArray(store.weeklySummary(nowEpochMillis: nowEpochMillis))
-        averageDailyIntake = Int(store.averageDailyIntake(nowEpochMillis: nowEpochMillis))
+        averageDailyIntake = store.averageDailyIntake(nowEpochMillis: nowEpochMillis)
         bestDay = store.bestDay(nowEpochMillis: nowEpochMillis)
     }
 
@@ -218,7 +218,7 @@ final class IOSWaterAppModel: ObservableObject {
     func presentEditor(for entry: WaterEntry) {
         draft = EntryDraft(
             entryId: entry.id,
-            volumeInput: "\(entry.volume)",
+            volumeInput: formatVolumeValue(entry.volume),
             note: entry.note ?? "",
             selectedDate: Date(milliseconds: entry.occurredAt.toEpochMilliseconds())
         )
@@ -235,7 +235,7 @@ final class IOSWaterAppModel: ObservableObject {
 
     func saveEntry(entryId: String?) async -> String {
         let trimmedVolume = draft.volumeInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let volume = Int(trimmedVolume) else {
+        guard let volume = Double(trimmedVolume) else {
             return "Enter an amount to log."
         }
         guard volume > 0 else {
@@ -252,7 +252,7 @@ final class IOSWaterAppModel: ObservableObject {
             if let entryId {
                 try await store.updateEntry(
                     entryId: entryId,
-                    volume: Int32(volume),
+                    volume: volume,
                     occurredAtEpochMillis: timestamp,
                     note: note
                 )
@@ -261,7 +261,7 @@ final class IOSWaterAppModel: ObservableObject {
                 return "Entry updated."
             } else {
                 try await store.addEntry(
-                    volume: Int32(volume),
+                    volume: volume,
                     occurredAtEpochMillis: timestamp,
                     note: note
                 )
@@ -289,7 +289,7 @@ final class IOSWaterAppModel: ObservableObject {
 
     func saveSettings(goalInput: String, unit: MeasurementUnit, largerText: Bool) async -> String {
         let trimmedGoal = goalInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let goal = Int(trimmedGoal) else {
+        guard let goal = Double(trimmedGoal) else {
             return "Set a daily goal to track progress."
         }
         guard goal > 0 else {
@@ -301,7 +301,7 @@ final class IOSWaterAppModel: ObservableObject {
 
         do {
             try await store.saveSettings(
-                dailyGoal: Int32(goal),
+                dailyGoal: goal,
                 unit: unit,
                 largerText: largerText
             )
@@ -365,7 +365,7 @@ final class IOSWaterAppModel: ObservableObject {
         let rows = entries.map { entry in
             let columns: [String] = [
                 csvEscape(entry.id),
-                csvEscape("\(entry.volume)"),
+                csvEscape(formatVolumeValue(entry.volume)),
                 csvEscape(settings.unit.shortLabel),
                 csvEscape(formatter.string(from: Date(milliseconds: entry.occurredAt.toEpochMilliseconds()))),
                 csvEscape(entry.note ?? "")
@@ -385,7 +385,7 @@ final class IOSWaterAppModel: ObservableObject {
     }
 
     var goalInput: String {
-        "\(settings.dailyGoal)"
+        formatVolumeValue(settings.dailyGoal)
     }
 
     private static var nowEpochMillis: Int64 {

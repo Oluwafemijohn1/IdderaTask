@@ -8,12 +8,12 @@ import kotlinx.datetime.toLocalDateTime
 
 data class DailySummary(
     val date: LocalDate,
-    val totalVolume: Int,
+    val totalVolume: Double,
 )
 
 data class HomeSnapshot(
-    val totalVolume: Int,
-    val remainingVolume: Int,
+    val totalVolume: Double,
+    val remainingVolume: Double,
     val progress: Float,
     val goalReached: Boolean,
 )
@@ -27,7 +27,7 @@ object WaterInsights {
         entries: List<WaterEntry>,
         now: Instant,
         timeZone: TimeZone,
-    ): Int {
+    ): Double {
         val today = now.toLocalDateTime(timeZone).date
         return entries
             .asSequence()
@@ -42,8 +42,8 @@ object WaterInsights {
         timeZone: TimeZone,
     ): HomeSnapshot {
         val total = todayTotal(entries, now, timeZone)
-        val goal = settings.dailyGoal.coerceAtLeast(1)
-        val remaining = (goal - total).coerceAtLeast(0)
+        val goal = settings.dailyGoal.coerceAtLeast(1.0)
+        val remaining = (goal - total).coerceAtLeast(0.0)
         val progress = (total.toFloat() / goal.toFloat()).coerceIn(0f, 1f)
         return HomeSnapshot(
             totalVolume = total,
@@ -69,8 +69,8 @@ object WaterInsights {
         }
     }
 
-    fun averageDailyIntake(summary: List<DailySummary>): Int {
-        if (summary.isEmpty()) return 0
+    fun averageDailyIntake(summary: List<DailySummary>): Double {
+        if (summary.isEmpty()) return 0.0
         return summary.sumOf { it.totalVolume } / summary.size
     }
 

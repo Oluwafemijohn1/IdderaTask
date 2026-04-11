@@ -46,14 +46,14 @@ class WaterRepository(
     val appState: StateFlow<PersistedWaterState> = state.asStateFlow()
 
     suspend fun addEntry(
-        volume: Int,
+        volume: Double,
         occurredAt: Instant,
         note: String?,
     ) {
         mutate {
             entryQueries.insertEntry(
                 id = generateId(),
-                volume = volume.toLong(),
+                volume = volume,
                 occurred_at = occurredAt,
                 note = note?.takeIf { it.isNotBlank() },
             )
@@ -62,13 +62,13 @@ class WaterRepository(
 
     suspend fun updateEntry(
         entryId: String,
-        volume: Int,
+        volume: Double,
         occurredAt: Instant,
         note: String?,
     ) {
         mutate {
             entryQueries.updateEntry(
-                volume = volume.toLong(),
+                volume = volume,
                 occurred_at = occurredAt,
                 note = note?.takeIf { it.isNotBlank() },
                 id = entryId,
@@ -84,8 +84,21 @@ class WaterRepository(
 
     suspend fun updateSettings(settings: AppSettings) {
         mutate {
+            val currentUnit = state.value.settings.unit
+            if (currentUnit != settings.unit) {
+                entryQueries.selectAllEntries(::mapEntry)
+                    .executeAsList()
+                    .forEach { entry ->
+                        entryQueries.updateEntry(
+                            volume = currentUnit.convertVolumeTo(entry.volume, settings.unit),
+                            occurred_at = entry.occurredAt,
+                            note = entry.note,
+                            id = entry.id,
+                        )
+                    }
+            }
             settingsQueries.upsertSettings(
-                daily_goal = settings.dailyGoal.toLong(),
+                daily_goal = settings.dailyGoal,
                 unit = settings.unit,
                 larger_text = if (settings.largerText) 1L else 0L,
             )
@@ -102,13 +115,13 @@ class WaterRepository(
             repeat(6) { daysAgo ->
                 entryQueries.insertEntry(
                     id = generateId(),
-                    volume = (350 + (daysAgo * 50)).toLong(),
+                    volume = 350.0 + (daysAgo * 50.0),
                     occurred_at = Instant.fromEpochSeconds(nowEpoch - (daysAgo * 86_400L)),
                     note = null,
                 )
                 entryQueries.insertEntry(
                     id = generateId(),
-                    volume = (250 + (daysAgo * 30)).toLong(),
+                    volume = 250.0 + (daysAgo * 30.0),
                     occurred_at = Instant.fromEpochSeconds(nowEpoch - ((daysAgo * 86_400L) + 18_000L)),
                     note = null,
                 )
@@ -137,7 +150,7 @@ class WaterRepository(
         val databaseSettings = settingsQueries.selectSettings().executeAsOneOrNull()
         val defaultSettings = AppSettings()
         val settings = AppSettings(
-            dailyGoal = databaseSettings?.daily_goal?.toInt() ?: defaultSettings.dailyGoal,
+            dailyGoal = databaseSettings?.daily_goal ?: defaultSettings.dailyGoal,
             unit = preferenceStore.readUnit(databaseSettings?.unit ?: defaultSettings.unit),
             largerText = preferenceStore.readLargerText(databaseSettings?.larger_text == 1L),
         )
@@ -152,13 +165,13 @@ class WaterRepository(
 
     private fun mapEntry(
         id: String,
-        volume: Long,
+        volume: Double,
         occurred_at: Instant,
         note: String?,
     ): WaterEntry {
         return WaterEntry(
             id = id,
-            volume = volume.toInt(),
+            volume = volume,
             occurredAt = occurred_at,
             note = note,
         )

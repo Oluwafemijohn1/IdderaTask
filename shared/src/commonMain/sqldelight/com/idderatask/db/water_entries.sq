@@ -1,6 +1,6 @@
 CREATE TABLE water_entries (
   id TEXT NOT NULL PRIMARY KEY,
-  volume INTEGER NOT NULL,
+  volume REAL NOT NULL,
   occurred_at TEXT AS kotlinx.datetime.Instant NOT NULL,
   note TEXT
 );

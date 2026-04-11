@@ -12,9 +12,9 @@ struct EntryEditorScreen: View {
                 Section("Intake") {
                     TextField("Amount", text: Binding(
                         get: { model.draft.volumeInput },
-                        set: { model.draft.volumeInput = $0.filter(\.isNumber) }
+                        set: { model.draft.volumeInput = sanitizeDecimalInput($0) }
                     ))
-                    .keyboardType(.numberPad)
+                    .keyboardType(.decimalPad)
 
                     Text(model.settings.unit.shortLabel)
                         .foregroundStyle(.secondary)
@@ -57,4 +57,18 @@ struct EntryEditorScreen: View {
             }
         }
     }
+}
+
+private func sanitizeDecimalInput(_ value: String) -> String {
+    var decimalSeen = false
+    return String(value.compactMap { char in
+        if char.isNumber {
+            return char
+        }
+        if char == ".", !decimalSeen {
+            decimalSeen = true
+            return char
+        }
+        return nil
+    })
 }

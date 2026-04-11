@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.idderatask.domain.AppSettings
 import com.idderatask.domain.MeasurementUnit
 import com.idderatask.ui.components.ConfirmDialog
+import com.idderatask.ui.components.formatVolumeValue
 
 @Composable
 fun SettingsScreen(
@@ -42,13 +43,13 @@ fun SettingsScreen(
     onSeedDemoData: () -> Unit,
     onResetAllData: () -> Unit,
 ) {
-    var dailyGoal by rememberSaveable { mutableStateOf(settings.dailyGoal.toString()) }
+    var dailyGoal by rememberSaveable { mutableStateOf(formatVolumeValue(settings.dailyGoal)) }
     var selectedUnit by rememberSaveable { mutableStateOf(settings.unit) }
     var largerText by rememberSaveable { mutableStateOf(settings.largerText) }
     var showResetDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(settings.dailyGoal, settings.unit, settings.largerText) {
-        dailyGoal = settings.dailyGoal.toString()
+        dailyGoal = formatVolumeValue(settings.dailyGoal)
         selectedUnit = settings.unit
         largerText = settings.largerText
     }
@@ -61,7 +62,20 @@ fun SettingsScreen(
         item {
             OutlinedTextField(
                 value = dailyGoal,
-                onValueChange = { dailyGoal = it.filter(Char::isDigit) },
+                onValueChange = {
+                    dailyGoal = buildString {
+                        var decimalSeen = false
+                        it.forEach { char ->
+                            when {
+                                char.isDigit() -> append(char)
+                                char == '.' && !decimalSeen -> {
+                                    append(char)
+                                    decimalSeen = true
+                                }
+                            }
+                        }
+                    }
+                },
                 label = { Text("Daily goal (${selectedUnit.shortLabel})") },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -74,9 +88,12 @@ fun SettingsScreen(
                         SegmentedButton(
                             shape = SegmentedButtonDefaults.itemShape(index = index, count = MeasurementUnit.entries.size),
                             onClick = {
-                                selectedUnit = unit
-                                if (dailyGoal.isBlank() || dailyGoal.toIntOrNull() == settings.dailyGoal) {
-                                    dailyGoal = unit.suggestedGoal.toString()
+                                if (selectedUnit != unit) {
+                                    dailyGoal = when (val currentGoal = dailyGoal.toDoubleOrNull()) {
+                                        null -> formatVolumeValue(unit.suggestedGoal)
+                                        else -> formatVolumeValue(selectedUnit.convertVolumeTo(currentGoal, unit))
+                                    }
+                                    selectedUnit = unit
                                 }
                             },
                             selected = selectedUnit == unit,

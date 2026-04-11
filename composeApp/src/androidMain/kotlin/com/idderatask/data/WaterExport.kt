@@ -7,8 +7,8 @@ import com.idderatask.domain.AppSettings
 import com.idderatask.domain.WaterEntry
 import java.io.File
 import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
+import java.util.Date
 
 object WaterExport {
     private val timestampFormatter = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
@@ -24,7 +24,7 @@ object WaterExport {
             val occurredAt = timestampFormatter.format(Date(entry.occurredAt.toEpochMilliseconds()))
             listOf(
                 entry.id,
-                entry.volume.toString(),
+                String.format(Locale.getDefault(), "%.2f", entry.volume),
                 settings.unit.shortLabel,
                 occurredAt,
                 escape(entry.note.orEmpty()),

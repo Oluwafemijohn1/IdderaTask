@@ -31,9 +31,9 @@ import kotlinx.datetime.TimeZone
 data class WaterUiState(
     val entries: List<WaterEntry> = emptyList(),
     val settings: AppSettings = AppSettings(),
-    val homeSnapshot: HomeSnapshot = HomeSnapshot(0, 0, 0f, false),
+    val homeSnapshot: HomeSnapshot = HomeSnapshot(0.0, 0.0, 0f, false),
     val weeklySummary: List<DailySummary> = emptyList(),
-    val averageDailyIntake: Int = 0,
+    val averageDailyIntake: Double = 0.0,
     val bestDay: DailySummary? = null,
     val entryDraft: EntryDraftState = EntryDraftState(),
 )
@@ -87,7 +87,7 @@ class WaterViewModel(
             EntryDraftState(
                 routeKey = routeKey,
                 entryId = initialEntry?.id,
-                volumeInput = initialEntry?.volume?.toString().orEmpty(),
+                volumeInput = initialEntry?.volume?.let(::formatDraftNumber).orEmpty(),
                 note = initialEntry?.note.orEmpty(),
                 selectedDateTimeMillis = initialEntry?.occurredAt?.toEpochMilliseconds()
                     ?: System.currentTimeMillis(),
@@ -96,7 +96,19 @@ class WaterViewModel(
     }
 
     fun updateDraftVolume(value: String) {
-        updateDraftState(editorDraftFlow.value.copy(volumeInput = value.filter(Char::isDigit)))
+        val sanitized = buildString {
+            var decimalSeen = false
+            value.forEach { char ->
+                when {
+                    char.isDigit() -> append(char)
+                    char == '.' && !decimalSeen -> {
+                        append(char)
+                        decimalSeen = true
+                    }
+                }
+            }
+        }
+        updateDraftState(editorDraftFlow.value.copy(volumeInput = sanitized))
     }
 
     fun updateDraftNote(value: String) {
@@ -119,7 +131,7 @@ class WaterViewModel(
         val volumeInput = draft.volumeInput
         val selectedDateTime = Instant.fromEpochMilliseconds(draft.selectedDateTimeMillis)
         val note = draft.note
-        val volume = volumeInput.trim().toIntOrNull()
+        val volume = volumeInput.trim().toDoubleOrNull()
         when (val result = WaterValidator.validateVolume(volume)) {
             is WaterValidationResult.Invalid -> emitMessage(result.message)
             WaterValidationResult.Valid -> {
@@ -163,7 +175,7 @@ class WaterViewModel(
         largerText: Boolean,
         onSuccess: () -> Unit,
     ) {
-        val goal = dailyGoalInput.trim().toIntOrNull()
+        val goal = dailyGoalInput.trim().toDoubleOrNull()
         when (val result = WaterValidator.validateDailyGoal(goal)) {
             is WaterValidationResult.Invalid -> emitMessage(result.message)
             WaterValidationResult.Valid -> {
@@ -259,6 +271,8 @@ class WaterViewModel(
         savedStateHandle[DRAFT_DATETIME_KEY] = draft.selectedDateTimeMillis
         editorDraftFlow.value = draft
     }
+
+    private fun formatDraftNumber(value: Double): String = String.format(java.util.Locale.getDefault(), "%.2f", value)
 
     private companion object {
         const val NEW_ENTRY_ROUTE_KEY = "__new_entry__"
