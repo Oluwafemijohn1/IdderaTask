@@ -5,7 +5,6 @@ struct ContentView: View {
     @StateObject private var model = IOSWaterAppModel()
     @State private var selectedTab: AppTab = .home
     @State private var selectedEntry: WaterEntry?
-    @State private var isDetailPresented = false
     @State private var showResetConfirmation = false
     @State private var toastMessage: String?
 
@@ -30,7 +29,6 @@ struct ContentView: View {
                         model: model,
                         onSelectEntry: {
                             selectedEntry = $0
-                            isDetailPresented = true
                         },
                         onLogNow: { model.presentNewEntry() }
                     )
@@ -104,26 +102,20 @@ struct ContentView: View {
                 onCancel: { model.dismissEditor() }
             )
         }
-        .sheet(isPresented: $isDetailPresented, onDismiss: {
-            selectedEntry = nil
-        }) {
-            if let entry = selectedEntry {
-                EntryDetailScreen(
-                    entry: entry,
-                    unitLabel: model.settings.unit.shortLabel,
-                    onEdit: {
-                        isDetailPresented = false
-                        selectedEntry = nil
-                        model.presentEditor(for: entry)
-                    },
-                    onDelete: {
-                        isDetailPresented = false
-                        selectedEntry = nil
-                        Task { await handleMessage(model.deleteEntry(entryId: entry.id)) }
-                    }
-                )
-                .presentationDetents([.medium, .large])
-            }
+        .sheet(item: $selectedEntry) { entry in
+            EntryDetailScreen(
+                entry: entry,
+                unitLabel: model.settings.unit.shortLabel,
+                onEdit: {
+                    selectedEntry = nil
+                    model.presentEditor(for: entry)
+                },
+                onDelete: {
+                    selectedEntry = nil
+                    Task { await handleMessage(model.deleteEntry(entryId: entry.id)) }
+                }
+            )
+            .presentationDetents([.medium, .large])
         }
         .alert("Reset all data?", isPresented: $showResetConfirmation) {
             Button("Cancel", role: .cancel) {}
@@ -171,6 +163,8 @@ private enum AppTab: Hashable {
     case summary
     case settings
 }
+
+extension WaterEntry: Identifiable {}
 
 @MainActor
 final class IOSWaterAppModel: ObservableObject {
